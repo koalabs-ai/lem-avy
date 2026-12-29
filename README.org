@@ -1,0 +1,69 @@
+#+TITLE: lem-avy
+
+Jump to any text you can see in the [[https://github.com/lem-project/lem][Lem]] editor, inspired by [[https://github.com/abo-abo/avy][avy]] for Emacs.
+Every match gets one or two letters; type them and the cursor goes there, also in another window.
+
+* Commands
+
+| Command               | What it does                                                          |
+|-----------------------+-----------------------------------------------------------------------|
+| =avy-goto-char-timer= | Type any text; after a short pause, choose between the matches        |
+| =avy-goto-char=       | Type one character                                                    |
+| =avy-goto-char-2=     | Type two characters                                                   |
+| =avy-goto-word-1=     | Type the first character of a word                                    |
+| =avy-goto-word-0=     | Choose between all the words                                          |
+| =avy-goto-line=       | Choose a line, or type its number                                     |
+| =avy-back=            | Go back to where the last jump started                                |
+
+=C-g= or Escape cancels. The closest matches get the shortest labels.
+
+* Install
+
+Clone the repository and add this to =init.lisp=. The package sets no keys by itself.
+
+#+begin_src lisp
+(asdf:load-asd #P"/path/to/lem-avy/lem-avy.asd")
+(asdf:load-system :lem-avy)
+
+(undefine-key *global-keymap* "M-g") ; goto-line by default
+(define-key *global-keymap* "M-g c" 'lem-avy:avy-goto-char-timer)
+(define-key *global-keymap* "M-g l" 'lem-avy:avy-goto-line)
+(define-key *global-keymap* "M-g w" 'lem-avy:avy-goto-word-1)
+(define-key *global-keymap* "M-g b" 'lem-avy:avy-back)
+#+end_src
+
+* Options
+
+| Variable           | Default       | Meaning                                                  |
+|--------------------+---------------+----------------------------------------------------------|
+| =*keys*=           | ="asdfghjkl"= | Letters used in the labels                               |
+| =*timeout*=        | =0.5=         | Pause, in seconds, that ends the text of the timer command |
+| =*all-windows*=    | =t=           | Look in every window, not only the current one           |
+| =*case-fold*=      | =t=           | Upper and lower case are the same                        |
+| =*jump-if-single*= | =t=           | With one match, go there without asking                  |
+
+The colors are =label-attribute=, =background-attribute= and =match-attribute=.
+
+* How it works
+
+Lem cannot draw one text over another. While the labels are on screen, each window shows a dimmed
+copy of its visible lines with the labels written in it. Your buffer is never changed.
+
+* Limits
+
+- No actions on the match (copy, delete, move), only jumping.
+- Side windows and floating windows get no labels.
+- With line wrapping off, text past the right edge can get a label you do not see.
+
+* Tests
+
+Checked with Lem 2.3.0 and with its main branch of December 2026, on SBCL.
+
+#+begin_src sh
+cd /path/to/lem
+sbcl --non-interactive --load .qlot/setup.lisp --load /path/to/lem-avy/scripts/test.lisp
+#+end_src
+
+* License
+
+MIT
