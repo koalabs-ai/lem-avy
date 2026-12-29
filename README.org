@@ -3,6 +3,16 @@
 Jump to any text you can see in the [[https://github.com/lem-project/lem][Lem]] editor, inspired by [[https://github.com/abo-abo/avy][avy]] for Emacs.
 Every match gets one or two letters; type them and the cursor goes there, also in another window.
 
+[[file:demo/out/timer-dark.gif]]
+
+It also works across windows:
+
+[[file:demo/out/windows-dark.gif]]
+
+And by line:
+
+[[file:demo/out/line-dark.gif]]
+
 * Commands
 
 | Command               | What it does                                                          |
@@ -19,12 +29,33 @@ Every match gets one or two letters; type them and the cursor goes there, also i
 
 * Install
 
-Clone the repository and add this to =init.lisp=. The package sets no keys by itself.
+Needs Lem 2.3.0 or later on SBCL.
+
+*Development version of Lem.* Add this to =init.lisp= and restart:
 
 #+begin_src lisp
-(asdf:load-asd #P"/path/to/lem-avy/lem-avy.asd")
-(asdf:load-system :lem-avy)
+(lem-extension-manager:lem-use-package "lem-avy"
+  :source (:type :git :url "https://github.com/koalabs-ai/lem-avy"))
+#+end_src
 
+*Lem 2.3.0.* Get the code:
+
+#+begin_src sh
+git clone https://github.com/koalabs-ai/lem-avy ~/.config/lem/lem-avy
+#+end_src
+
+and add this to =init.lisp=:
+
+#+begin_src lisp
+(asdf:load-asd (merge-pathnames "lem-avy/lem-avy.asd" (lem-home)))
+(asdf:load-system :lem-avy)
+#+end_src
+
+=init.lisp= is in =~/.config/lem/=, or in =~/.lem/= if you have that folder.
+
+Then choose the keys, because the package sets none by itself:
+
+#+begin_src lisp
 (undefine-key *global-keymap* "M-g") ; goto-line by default
 (define-key *global-keymap* "M-g c" 'lem-avy:avy-goto-char-timer)
 (define-key *global-keymap* "M-g l" 'lem-avy:avy-goto-line)
@@ -41,6 +72,8 @@ Clone the repository and add this to =init.lisp=. The package sets no keys by it
 | =*all-windows*=    | =t=           | Look in every window, not only the current one           |
 | =*case-fold*=      | =t=           | Upper and lower case are the same                        |
 | =*jump-if-single*= | =t=           | With one match, go there without asking                  |
+
+[[file:examples/init.lisp]] is a complete configuration to copy from.
 
 The colors are =label-attribute=, =background-attribute= and =match-attribute=.
 
@@ -63,6 +96,8 @@ Checked with Lem 2.3.0 and with its main branch of December 2026, on SBCL.
 cd /path/to/lem
 sbcl --non-interactive --load .qlot/setup.lisp --load /path/to/lem-avy/scripts/test.lisp
 #+end_src
+
+To record the animations again: =python3 demo/record.py=.
 
 * License
 
