@@ -129,7 +129,9 @@ Also returns the places in it of the view and of the cursor."
                                                   label)))
              (insert-string out line :attribute 'background-attribute)
              (loop :for (start . end) :in spans
-                   :do (make-overlay (place start) (place end) 'label-attribute))
+                   ;; the end must stay when more text is added right after it
+                   :do (make-overlay (place start) (place end) 'label-attribute
+                                     :end-point-kind :right-inserting))
              (when (same-line-p point view)
                (setf view-place (place (funcall column (point-charpos view)))))
              (when (same-line-p point cursor)

@@ -152,3 +152,19 @@
         (ok (equal here (place)))
         (ok (= view (lem:line-number-at-point (lem:window-view-point second))))
         (ok (= point (lem:line-number-at-point (lem:window-point second))))))))
+
+(deftest colors-only-the-letters
+  (with-text (b (format nil "one~%~%two~%x~%"))
+    (let* ((labels (lem-avy::make-labels 3))
+           (copy (lem-avy::make-copy (lem:current-window)
+                                     (mapcar #'cons labels
+                                             (lem-avy::find-targets
+                                              (lambda (text) (unless (equal text "x") '(0))))))))
+      (unwind-protect
+           (ok (equal (sort (copy-list labels) #'string<)
+                      (sort (mapcar (lambda (overlay)
+                                      (lem:points-to-string (lem:overlay-start overlay)
+                                                            (lem:overlay-end overlay)))
+                                    (lem-core::buffer-overlays copy))
+                            #'string<)))
+        (lem:delete-buffer copy)))))
